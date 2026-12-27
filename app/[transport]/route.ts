@@ -1,6 +1,9 @@
 import { createMcpHandler } from 'mcp-handler'
+import { after } from 'next/server'
 import { z } from 'zod'
 import { CATEGORIES, SLUGS, LICENSE_NOTE, LINK_DISCLOSURE, MAX_AGE_DAYS, fetchIndex, normaliseer, isFresh, withheld, eenheidVoor, eenheidMetMunten, isBedrag, muntVolgorde, muntenVan, rangschik, ordening, muntVanAanbieder } from '../../lib/categories'
+import { MAX_BYTES, MAX_BATCH, leesBegrensd, rpcFout } from '../../lib/grenzen'
+import { tel, veldenVoor } from '../../lib/tellers'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -127,7 +130,7 @@ const handler = createMcpHandler(
     )
   },
   {
-    serverInfo: { name: 'shortlist-price-index', version: '1.2.3' },
+    serverInfo: { name: 'shortlist-price-index', version: '1.3.0' },
   },
   {
     basePath: '',
@@ -136,4 +139,33 @@ const handler = createMcpHandler(
   }
 )
 
-export { handler as GET, handler as POST, handler as DELETE }
+const MCP_PAD = '/mcp'
+
+// POST op /mcp: eerst de grenzen (grootte, leesbare JSON, batch), dan pas mcp-handler. Daarna, na het antwoord, de tellers.
+async function post(req: Request): Promise<Response> {
+  if (new URL(req.url).pathname !== MCP_PAD) return handler(req)
+  const geweigerd = (reden: string, antwoord: Response) => { after(() => tel([`geweigerd|${reden}`])); return antwoord }
+  const lengte = Number(req.headers.get('content-length'))
+  if (Number.isFinite(lengte) && lengte > MAX_BYTES) return geweigerd('te-groot', rpcFout(413, -32600, `Request body is larger than ${MAX_BYTES} bytes`))
+  const tekst = await leesBegrensd(req)
+  if (tekst === null) return geweigerd('te-groot', rpcFout(413, -32600, `Request body is larger than ${MAX_BYTES} bytes`))
+  let bericht: unknown
+  try { bericht = JSON.parse(tekst) } catch { return geweigerd('geen-json', rpcFout(400, -32700, 'Parse error')) }
+  if (Array.isArray(bericht) && (bericht.length === 0 || bericht.length > MAX_BATCH)) {
+    return geweigerd('batch', rpcFout(400, -32600, `A batch must contain 1 to ${MAX_BATCH} messages`))
+  }
+  const koppen = new Headers(req.headers)
+  koppen.delete('content-length')
+  const antwoord = await handler(new Request(req.url, { method: 'POST', headers: koppen, body: tekst }))
+  const ua = req.headers.get('user-agent')
+  after(() => tel(antwoord.status < 400 ? veldenVoor(bericht, ua) : [`fout|${antwoord.status}`]))
+  return antwoord
+}
+
+// HEAD op /mcp bleef 60 seconden hangen: mcp-handler beantwoordt alleen GET, POST en DELETE. Nu direct, met dezelfde status
+// als GET (405 op /mcp, 404 elders), zonder body.
+function head(req: Request): Response {
+  return new URL(req.url).pathname === MCP_PAD ? new Response(null, { status: 405, headers: { Allow: 'POST' } }) : new Response(null, { status: 404 })
+}
+
+export { handler as GET, post as POST, handler as DELETE, head as HEAD }

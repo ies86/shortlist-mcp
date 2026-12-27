@@ -1,0 +1,3 @@
+# Shortlist Price Index (MCP server), published by Orai Media
+User-agent: *
+Allow: /
