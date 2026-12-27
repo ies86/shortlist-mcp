@@ -1,4 +1,4 @@
-import { CATEGORIES, MAX_AGE_DAYS, fetchIndex, isFresh } from '../lib/categories'
+import { CATEGORIES, MAX_AGE_DAYS, fetchIndex, isFresh, eenheidVoor, muntenVan } from '../lib/categories'
 
 // Ververst elk uur, net als de index zelf (fetchIndex cachet een uur).
 export const revalidate = 3600
@@ -17,6 +17,12 @@ const code: React.CSSProperties = {
 export default async function Home() {
   const gelezen = await Promise.allSettled(CATEGORIES.map(c => fetchIndex(c)))
   const actueel = CATEGORIES.filter((_, i) => { const r = gelezen[i]; return r.status === 'fulfilled' && isFresh(r.value) })
+  // Eenheid uit de feed, net als list_categories: een categorie met meer dan een munt (ook door apart gezette aanbieders)
+  // krijgt een eenheid zonder vaste munt.
+  const eenheid = new Map(CATEGORIES.map((c, i) => {
+    const r = gelezen[i]
+    return [c.slug, eenheidVoor(c, r.status === 'fulfilled' ? muntenVan(c, r.value) : [])]
+  }))
   const bronnen = actueel.filter(c => !NIET_ALS_BRON.test(c.comparisonUrl))
   return (
     <main style={{ maxWidth: 760, margin: '0 auto', padding: '3rem 1.25rem 4rem' }}>
@@ -40,9 +46,9 @@ export default async function Home() {
         <h2 style={{ fontSize: 19, margin: '0 0 0.5rem' }}>Tools</h2>
         <ul style={{ margin: 0, paddingLeft: '1.2rem', fontSize: 15.5, lineHeight: 1.7, color: '#44403c' }}>
           <li><strong>list_categories</strong>: the current categories with slugs, units and the date of the latest update</li>
-          <li><strong>get_price_index</strong>: full index for a category (average, median, cheapest, every provider, monthly history, methodology)</li>
-          <li><strong>get_true_3yr_cost</strong>: year 1 at the intro price, years 2 and 3 at renewal, ranked by the real total (web hosting and antivirus)</li>
-          <li><strong>get_cheapest</strong>: the N cheapest providers in a category right now</li>
+          <li><strong>get_price_index</strong>: full index for a category (average, median, every provider sorted by price within its currency, cheapest per currency, monthly history, methodology)</li>
+          <li><strong>get_true_3yr_cost</strong>: year 1 at the intro price, years 2 and 3 at renewal, ranked by the real total within each currency (web hosting and antivirus)</li>
+          <li><strong>get_cheapest</strong>: the N cheapest providers per currency in a category right now</li>
         </ul>
       </div>
 
@@ -64,7 +70,7 @@ export default async function Home() {
         <h2 style={{ fontSize: 19, margin: '0 0 0.5rem' }}>Categories</h2>
         <ul style={{ margin: 0, paddingLeft: '1.2rem', fontSize: 15, lineHeight: 1.7, color: '#44403c' }}>
           {actueel.map(c => (
-            <li key={c.slug}><code style={{ background: '#f5f5f4', padding: '1px 6px', borderRadius: 4 }}>{c.slug}</code> {c.name} ({c.unit})</li>
+            <li key={c.slug}><code style={{ background: '#f5f5f4', padding: '1px 6px', borderRadius: 4 }}>{c.slug}</code> {c.name}: {eenheid.get(c.slug) ?? c.unit}</li>
           ))}
         </ul>
         <p style={{ fontSize: 14, color: '#57534e', margin: '0.75rem 0 0' }}>A category whose latest index is older than {MAX_AGE_DAYS} days is withheld until its next verified refresh, so no outdated price is quoted.</p>

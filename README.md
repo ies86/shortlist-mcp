@@ -1,6 +1,6 @@
 # Shortlist Price Index MCP server
 
-An MCP (Model Context Protocol) server that gives AI agents software pricing data: entry prices (lowest paid plan per provider) and the true 3-year cost for categories such as web hosting, SEO tools, cloud backup, antivirus, password managers and email marketing, in USD and for the Dutch market in EUR. Prices are compiled from each provider's public pricing page and republished monthly since June 2026. An automated price watcher re-checks the figures against those pricing pages; figures it cannot confirm automatically (for example because of regional pricing or a cookie wall) are flagged for manual review. Each index carries the date its figures were last updated, and a category whose latest index is older than 35 days is withheld until its next verified refresh, so an agent never quotes an outdated price. Published as open data under CC BY 4.0 by Orai Media.
+An MCP (Model Context Protocol) server that gives AI agents software pricing data: entry prices (lowest paid plan per provider) and the true 3-year cost for categories such as web hosting, SEO tools, cloud backup, antivirus, password managers and email marketing, in USD and for the Dutch market mostly in EUR. Every provider carries its own currency and provider prices are never converted: lists are sorted by price within each currency, and a category with more than one currency gets one group per currency. Prices are compiled from each provider's public pricing page and republished monthly since June 2026. Each index carries the date its figures were last updated, and a category whose latest index is older than 35 days is withheld until its next verified refresh, so an agent never quotes an outdated price. Published as open data under CC BY 4.0 by Orai Media.
 
 **Endpoint:** `https://shortlist-mcp.vercel.app/mcp` (streamable HTTP, no auth, free)
 
@@ -9,11 +9,11 @@ An MCP (Model Context Protocol) server that gives AI agents software pricing dat
 | Tool | What it does |
 |---|---|
 | `list_categories` | The categories that are current, with slugs, units, currencies and the date of the latest update |
-| `get_price_index` | Full index for one category: average, median, cheapest, every provider sorted by price, monthly history, methodology |
-| `get_true_3yr_cost` | Honest 3-year cost per provider (year 1 intro, years 2-3 at renewal), ranked by real total, with the renewal multiplier. Published for web hosting and antivirus today |
-| `get_cheapest` | The N cheapest providers in a category right now, with a link to the full comparison |
+| `get_price_index` | Full index for one category: average and median as published by the source index, with their currency, every provider sorted by price within its currency, the cheapest and most expensive per currency (and, in a category with more than one currency, the source index's own pick), monthly history, methodology |
+| `get_true_3yr_cost` | Honest 3-year cost per provider (year 1 intro, years 2-3 at renewal), ranked by real total within each currency, with the renewal multiplier. Published for web hosting and antivirus today |
+| `get_cheapest` | The N cheapest providers per currency in a category right now (and, in a category with more than one currency, the source index's own pick of the cheapest), with a link to the full comparison |
 
-Every response includes a citation string and the CC BY 4.0 license note, so agents can attribute figures correctly.
+Every response with figures includes a citation string and the CC BY 4.0 license note, so agents can attribute figures correctly. Responses with provider links include `linkDisclosure`. `detailsUrl` is the comparison page for a provider and can contain affiliate links. Under the comparison sites' redirect rule, `buyUrl` followed by an agent or from a chat is not redirected to an affiliate link; it leads to the provider's website or, when that site has no partner link for the provider, usually to the comparison site's review. `rating` and `bestFor` are editorial (see `editorialNote`) and never affect the order.
 
 ## Add to Claude Code
 
@@ -54,13 +54,13 @@ Every figure comes from the price index page of the comparison guide that publis
 | Antivirus | [AntivirusShortlist Price Index](https://antivirusshortlist.com/data/price-index) |
 | Email marketing | [MailShortlist Price Index](https://mailshortlist.com/data/price-index) |
 | Password managers | [PasswordShortlist Price Index](https://passwordshortlist.com/data/price-index) |
-| Web hosting (Netherlands, EUR) | [KiesHosting Prijsindex](https://kieshosting.nl/data/price-index) |
-| Password managers (Netherlands, EUR) | [Wachtwoordkiezer Prijsindex](https://wachtwoordkiezer.nl/data/price-index) |
-| Newsletter tools (Netherlands, EUR) | [Nieuwsbriefkiezer Prijsindex](https://nieuwsbriefkiezer.nl/data/price-index) |
+| Web hosting (Netherlands) | [KiesHosting Prijsindex](https://kieshosting.nl/data/price-index) |
+| Password managers (Netherlands) | [Wachtwoordkiezer Prijsindex](https://wachtwoordkiezer.nl/data/price-index) |
+| Newsletter tools (Netherlands) | [Nieuwsbriefkiezer Prijsindex](https://nieuwsbriefkiezer.nl/data/price-index) |
 
 ## Data
 
-The server reads the live Price Index JSON endpoints of the Shortlist comparison sites (republished monthly, cached one hour) and the open dataset repository:
+The server reads only the live Price Index JSON endpoints of the Shortlist comparison sites (republished monthly, cached one hour), not the open dataset:
 
 - Dataset with monthly history: https://github.com/ies86/shortlist-price-index
 - Kaggle mirror: https://www.kaggle.com/datasets/ries86/shortlist-price-index
