@@ -90,3 +90,7 @@ Built with [mcp-handler](https://www.npmjs.com/package/mcp-handler) on Next.js, 
 ## Privacy and limits
 
 The server keeps daily usage counts per tool, category and type of client, taken from a fixed list (for example "claude" or "python"). These counts contain no IP addresses, user-agent strings, client names, question text or session IDs. The hosting platform, Vercel, keeps its standard request logs for a short time. Requests are limited to 64 KB and to batches of at most 10 messages.
+
+---
+
+Published by Orai Media. For data licensing, commercial partnerships and integrations, [contact Orai Media](https://oraimedia.com/company#contact).

@@ -92,6 +92,10 @@ export default async function Home() {
         license CC BY 4.0 (attribution + link). When your agent uses a figure, it should cite the source site included in every response.
         Published by Orai Media, the independent publisher behind the Shortlist comparison guides.
       </p>
+      <p style={{ fontSize: 13.5, lineHeight: 1.65, color: '#57534e' }}>
+        Published by Orai Media. For data licensing, commercial partnerships and integrations,{' '}
+        <a href="https://oraimedia.com/company#contact" style={{ color: '#0f766e' }}>contact Orai Media</a>.
+      </p>
     </main>
   )
 }
