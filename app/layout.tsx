@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 export const metadata: Metadata = {
   title: 'Shortlist Price Index MCP server',
   description: 'MCP server for AI agents: software entry prices and the true 3-year cost for categories such as web hosting, VPN, cloud backup, antivirus and password managers, every provider in its own currency. Open data, CC BY 4.0.',
-  metadataBase: new URL('https://shortlist-mcp.vercel.app'),
+  metadataBase: new URL('https://mcp.oraimedia.com'),
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {

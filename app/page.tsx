@@ -38,8 +38,8 @@ export default async function Home() {
 
       <div style={kaart}>
         <h2 style={{ fontSize: 19, margin: '0 0 0.5rem' }}>Endpoint</h2>
-        <span style={code}>https://shortlist-mcp.vercel.app/mcp</span>
-        <p style={{ fontSize: 14.5, color: '#57534e', margin: '0.75rem 0 0' }}>Transport: streamable HTTP. No authentication, no rate card, free to use.</p>
+        <span style={code}>https://mcp.oraimedia.com/mcp</span>
+        <p style={{ fontSize: 14.5, color: '#57534e', margin: '0.75rem 0 0' }}>Transport: streamable HTTP. No authentication, no rate card, free to use. The earlier address https://shortlist-mcp.vercel.app/mcp keeps working.</p>
       </div>
 
       <div style={kaart}>
@@ -54,13 +54,13 @@ export default async function Home() {
 
       <div style={kaart}>
         <h2 style={{ fontSize: 19, margin: '0 0 0.5rem' }}>Add to Claude Code</h2>
-        <span style={code}>claude mcp add --transport http shortlist-prices https://shortlist-mcp.vercel.app/mcp</span>
+        <span style={code}>claude mcp add --transport http shortlist-prices https://mcp.oraimedia.com/mcp</span>
         <h2 style={{ fontSize: 19, margin: '1.25rem 0 0.5rem' }}>Add to any MCP client (JSON)</h2>
         <span style={code}>{`{
   "mcpServers": {
     "shortlist-prices": {
       "type": "http",
-      "url": "https://shortlist-mcp.vercel.app/mcp"
+      "url": "https://mcp.oraimedia.com/mcp"
     }
   }
 }`}</span>
@@ -87,9 +87,8 @@ export default async function Home() {
       </div>
 
       <p style={{ fontSize: 14.5, lineHeight: 1.65, color: '#57534e' }}>
-        Data: <a href="https://github.com/ies86/shortlist-price-index" style={{ color: '#0f766e' }}>GitHub</a> ·{' '}
-        <a href="https://www.kaggle.com/datasets/ries86/shortlist-price-index" style={{ color: '#0f766e' }}>Kaggle</a> ·
-        license CC BY 4.0 (attribution + link). When your agent uses a figure, it should cite the source site included in every response.
+        Data: <a href="https://github.com/ies86/shortlist-price-index" style={{ color: '#0f766e' }}>GitHub</a> ·
+        license CC BY 4.0 (attribution + link). Corrections are listed in the dataset changelog. When your agent uses a figure, it should cite the source site included in every response.
         Published by Orai Media, the independent publisher behind the Shortlist comparison guides.
       </p>
       <p style={{ fontSize: 13.5, lineHeight: 1.65, color: '#57534e' }}>
