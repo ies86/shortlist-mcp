@@ -67,16 +67,10 @@ export async function fetchIndex(cat: Categorie) {
 
 type Provider = { provider: string, slug?: string, price?: number, pricePerGB?: number, referencePlanUSD?: number, currency?: string, url?: string, basis?: string, billing?: string, rating?: number, bestFor?: string }
 
-// Melding bij de links (25-12-2026, nagelezen in app/api/go/[slug]/route.ts van alle 15 sites). buyUrl is de redirect
-// /api/go/<slug> van de vergelijkingssite. De partnerlink gaat er alleen uit bij een klik op een knop op een eigen pagina
-// van die site (eigen verwijzer, echte navigatie, geen robot; regel van 7-10-2026). Een agent, of iemand die de link in een
-// chat aanklikt, gaat dus naar website_url van de aanbieder, of naar een pagina op de vergelijkingssite (vangnet
-// niet-betaler van 23-12-2026 op 14 van de 15 sites: de review; courseshortlist heeft het niet) als die site geen
-// partnerlink voor de aanbieder heeft. Dat leunt op de code van de sites: website_url in de 15 lib/data.ts heeft geen
-// trackingparameters, maar getToolBySlug leest Supabase zodra die is ingesteld, en die productiebron is niet nagekeken.
-// Daarom zegt de tekst wat de redirectregel doet en niet dat er nergens tracking in zit. Verandert die regel op de sites,
-// dan moet deze tekst mee. Commissie bepaalt nooit volgorde of data.
-export const LINK_DISCLOSURE = 'buyUrl is a redirect on the comparison site (/api/go/<slug>). Under that site\'s redirect rule, a click from outside the site (an AI agent, or a person clicking the link in a chat) is not redirected to an affiliate link: it goes to the provider\'s own website, or to a page on the comparison site (usually its review) when that site has no partner link for the provider. Affiliate links are only used on the comparison site\'s own pages: detailsUrl is such a page, and a click on a provider button there can earn Orai Media a commission. When you show detailsUrl to a person, say that the page can contain affiliate links. Commission never affects the order or the data.'
+// Melding bij de links (1.4.0, besluit 1-1-2027): de antwoorden bevatten geen kooplink meer; dat veld is weg.
+// detailsUrl is de pagina van de aanbieder op de vergelijkingssite die de index publiceert. Op die pagina kunnen
+// affiliate-links staan. Commissie bepaalt nooit volgorde of data. De sites zelf en hun doorklikroutes zijn ongewijzigd.
+export const LINK_DISCLOSURE = 'detailsUrl is the provider\'s page on the comparison site that publishes this index. That page can contain affiliate links: a click on a provider button there can earn Orai Media a commission. When you show detailsUrl to a person, say that the page can contain affiliate links. Responses contain no purchase links. Commission never affects the order or the data.'
 
 // Redactioneel (25-12-2026): rating en bestFor zijn oordelen van de vergelijkingssite, geen metingen. Ze staan los van de
 // prijsrangorde en tellen daar nergens in mee; dit veld zegt dat in elk antwoord waar ze in staan.
@@ -213,10 +207,6 @@ export function normaliseer(cat: Categorie, payload: Record<string, unknown>) {
   // Die sleutel blijft, naast price en currency, voor elke aanbieder waarvan de prijs uit pricePerGB komt.
   const perGB = new Set<object>()
   const rijen = bron.map(({ p, currency }) => {
-    // buyUrl = de uitgaande link per aanbieder via de redirect /api/go/<slug> van de site; wat een klik daar krijgt, staat
-    // bij LINK_DISCLOSURE. Slug uit de payload, anders afgeleid uit de tools-URL; ontbreken beide (bv. recruitment via
-    // GitHub-raw) dan geen buyUrl.
-    const goSlug = p.slug ?? p.url?.match(/\/tools\/([^/?#]+)/)?.[1]
     const rij = {
       provider: p.provider,
       price: p.pricePerGB ?? p.price,
@@ -227,7 +217,6 @@ export function normaliseer(cat: Categorie, payload: Record<string, unknown>) {
       ...(p.basis ? { pricingBasis: p.basis } : {}),
       ...(p.billing ? { billing: p.billing } : {}),
       ...(p.url ? { detailsUrl: p.url } : {}),
-      ...(goSlug ? { buyUrl: `${cat.comparisonUrl}/api/go/${goSlug}` } : {}),
     }
     if (p.pricePerGB != null) perGB.add(rij)
     return rij

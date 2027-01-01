@@ -51,7 +51,7 @@ const handler = createMcpHandler(
       'get_price_index',
       {
         title: 'Get price index for a category',
-        description: 'Get the full current price index for one category: every tracked provider with its entry price and currency, an editorial rating and best-for note (see editorialNote), the source index\'s average and median (see averageBasis), monthly history and methodology. Providers are sorted by price within each currency (main currency first, then alphabetically), equal prices by name, providers without a price last. Provider prices are never converted or compared across currencies: currencyGroups gives the cheapest and most expensive per currency; with more than one currency, sourceCheapest and sourceMostExpensive pass on the source index\'s own pick, with a basis saying how it chose. Partner programmes never affect the order. For questions like "what does a VPN cost per month". Links: detailsUrl is our comparison page and can contain affiliate links; buyUrl, followed by an agent or from a chat, is not redirected to an affiliate link (see linkDisclosure). Cite the included citation string.',
+        description: 'Get the full current price index for one category: every tracked provider with its entry price and currency, an editorial rating and best-for note (see editorialNote), the source index\'s average and median (see averageBasis), monthly history and methodology. Providers are sorted by price within each currency (main currency first, then alphabetically), equal prices by name, providers without a price last. Provider prices are never converted or compared across currencies: currencyGroups gives the cheapest and most expensive per currency; with more than one currency, sourceCheapest and sourceMostExpensive pass on the source index\'s own pick, with a basis saying how it chose. Partner programmes never affect the order. For questions like "what does a VPN cost per month". Links: detailsUrl is our comparison page and can contain affiliate links (see linkDisclosure); responses contain no purchase links. Cite the included citation string.',
         inputSchema: { category: z.enum(SLUGS).describe('Category slug from list_categories') },
         annotations: { title: 'Get price index for a category', ...ALLEEN_LEZEN },
       },
@@ -67,7 +67,7 @@ const handler = createMcpHandler(
       'get_true_3yr_cost',
       {
         title: 'Get true 3-year cost',
-        description: 'The honest 3-year cost per provider: year 1 at the intro or first-year price, years 2 and 3 at the published renewal price, ranked by 3-year total within each currency (main currency first, equal totals by name, amounts never converted). Every row carries its currency; the unit names a currency only when it holds for every row. Includes the renewal multiplier and the category average multiplier. The cheapest intro is rarely the cheapest over three years: use it for questions like "what does hosting really cost long-term". Published for web-hosting (per month) and antivirus (per year); other categories return a note. Providers without a published renewal price are excluded, never guessed. Links: detailsUrl can contain affiliate links; buyUrl, followed by an agent or from a chat, is not redirected to an affiliate link (see linkDisclosure). Cite the included citation string.',
+        description: 'The honest 3-year cost per provider: year 1 at the intro or first-year price, years 2 and 3 at the published renewal price, ranked by 3-year total within each currency (main currency first, equal totals by name, amounts never converted). Every row carries its currency; the unit names a currency only when it holds for every row. Includes the renewal multiplier and the category average multiplier. The cheapest intro is rarely the cheapest over three years: use it for questions like "what does hosting really cost long-term". Published for web-hosting (per month) and antivirus (per year); other categories return a note. Providers without a published renewal price are excluded, never guessed. Links: detailsUrl can contain affiliate links (see linkDisclosure); responses contain no purchase links. Cite the included citation string.',
         inputSchema: { category: z.enum(SLUGS).describe('Category slug from list_categories') },
         annotations: { title: 'Get true 3-year cost', ...ALLEEN_LEZEN },
       },
@@ -90,7 +90,7 @@ const handler = createMcpHandler(
         const regels = rangschik(tc.providers.map(p => ({
           ...p,
           currency: p.currency ?? muntVan(p.provider, p.slug) ?? eenheidMunt ?? cat.currency,
-          ...(p.slug ? { detailsUrl: `${cat.comparisonUrl}/tools/${p.slug}`, buyUrl: `${cat.comparisonUrl}/api/go/${p.slug}` } : {}),
+          ...(p.slug ? { detailsUrl: `${cat.comparisonUrl}/tools/${p.slug}` } : {}),
         })), cat.currency, r => r.threeYearTotal)
         const munten = muntVolgorde(regels.map(r => r.currency), cat.currency)
         return alsTekst({
@@ -115,7 +115,7 @@ const handler = createMcpHandler(
       'get_cheapest',
       {
         title: 'Get cheapest providers',
-        description: 'Get the top_n cheapest providers per currency in a category, with entry prices, editorial ratings and best-for notes (see editorialNote) and a link to the full comparison. One currency: one list sorted by price. More than one currency: one group per currency (main currency first, then alphabetically), each sorted by price, because provider prices are never converted or compared across currencies; sourceCheapest then passes on the source index\'s own pick of the cheapest, with a basis saying how it chose. Equal prices in alphabetical order, providers without a price left out; partner programmes never affect the order. Use it for questions like "cheapest password manager right now". Links: detailsUrl is our comparison page and can contain affiliate links; buyUrl, followed by an agent or from a chat, is not redirected to an affiliate link (see linkDisclosure). Cite the included citation string.',
+        description: 'Get the top_n cheapest providers per currency in a category, with entry prices, editorial ratings and best-for notes (see editorialNote) and a link to the full comparison. One currency: one list sorted by price. More than one currency: one group per currency (main currency first, then alphabetically), each sorted by price, because provider prices are never converted or compared across currencies; sourceCheapest then passes on the source index\'s own pick of the cheapest, with a basis saying how it chose. Equal prices in alphabetical order, providers without a price left out; partner programmes never affect the order. Use it for questions like "cheapest password manager right now". Links: detailsUrl is our comparison page and can contain affiliate links (see linkDisclosure); responses contain no purchase links. Cite the included citation string.',
         inputSchema: {
           category: z.enum(SLUGS).describe('Category slug from list_categories'),
           top_n: z.number().int().min(1).max(25).default(3).describe('How many providers to return per currency (default 3)'),
@@ -150,7 +150,7 @@ const handler = createMcpHandler(
     )
   },
   {
-    serverInfo: { name: 'shortlist-price-index', version: '1.3.0' },
+    serverInfo: { name: 'shortlist-price-index', version: '1.4.0' },
   },
   {
     basePath: '',
